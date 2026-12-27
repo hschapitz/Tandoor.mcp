@@ -185,7 +185,7 @@ def _list_recipes(
 ) -> dict:
     """Search for recipes in Tandoor."""
     with get_client() as client:
-        params = {"limit": limit}
+        params = {"page_size": limit}
         if query:
             params["query"] = query
         if keywords:
@@ -748,7 +748,7 @@ def _suggest_recipes(
             }
 
         # Step 2: Get candidate recipes
-        recipe_params = {"limit": 100}
+        recipe_params = {"page_size": 100}
         if keywords:
             recipe_params["keywords"] = keywords
 

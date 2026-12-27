@@ -37,7 +37,7 @@ class TestHelpers:
 class TestRecipes:
     def test_recipes_list(self, httpx_mock: HTTPXMock):
         httpx_mock.add_response(
-            url="http://test-tandoor/api/recipe/?limit=10",
+            url="http://test-tandoor/api/recipe/?page_size=10",
             json={
                 "count": 1,
                 "results": [
@@ -59,7 +59,7 @@ class TestRecipes:
 
     def test_recipes_list_with_query(self, httpx_mock: HTTPXMock):
         httpx_mock.add_response(
-            url="http://test-tandoor/api/recipe/?limit=10&query=pasta",
+            url="http://test-tandoor/api/recipe/?page_size=10&query=pasta",
             json={"count": 1, "results": [{"id": 2, "name": "Pasta", "rating": 4, "keywords": []}]},
         )
 
@@ -67,6 +67,16 @@ class TestRecipes:
 
         assert result["total"] == 1
         assert result["recipes"][0]["name"] == "Pasta"
+
+    def test_recipes_list_sends_limit_as_page_size(self, httpx_mock: HTTPXMock):
+        httpx_mock.add_response(
+            url="http://test-tandoor/api/recipe/?page_size=50",
+            json={"count": 0, "results": []},
+        )
+
+        result = recipes(operation="list", limit=50)
+
+        assert result["returned"] == 0
 
     def test_recipes_get_requires_id(self):
         result = recipes(operation="get")
@@ -435,7 +445,7 @@ class TestRecipes:
 
     def test_recipes_list_http_error_propagates(self, httpx_mock: HTTPXMock):
         httpx_mock.add_response(
-            url="http://test-tandoor/api/recipe/?limit=10",
+            url="http://test-tandoor/api/recipe/?page_size=10",
             status_code=500,
             json={"detail": "boom"},
         )
@@ -585,7 +595,7 @@ class TestRecipes:
             json={"count": 2, "results": [{"id": 1, "name": "pasta"}, {"id": 2, "name": "garlic"}]},
         )
         httpx_mock.add_response(
-            url="http://test-tandoor/api/recipe/?limit=100",
+            url="http://test-tandoor/api/recipe/?page_size=100",
             json={"count": 1, "results": [{"id": 10, "name": "Garlic Pasta"}]},
         )
         httpx_mock.add_response(
